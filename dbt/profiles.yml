@@ -1,0 +1,7 @@
+acme_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: target/acme.duckdb
+      schema: main

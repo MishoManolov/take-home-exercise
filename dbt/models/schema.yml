@@ -1,0 +1,143 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw seed data representing upstream telemetry and CRM systems"
+    schema: raw
+    tables:
+      - name: customers
+        description: "Customer master data from CRM"
+        columns:
+          - name: customer_id
+            description: "Unique customer identifier (format: CUST-NNNN)"
+          - name: customer_name
+          - name: region
+            description: "Geographic region"
+          - name: email
+            description: "Primary contact email"
+          - name: first_name
+          - name: last_name
+          - name: created_at
+
+      - name: subscriptions
+        description: "Subscription records from the licensing service"
+        columns:
+          - name: subscription_id
+          - name: customer_id
+          - name: product
+            description: "Product tier (starter, pro, enterprise)"
+          - name: seats
+          - name: active_users
+          - name: total_users
+          - name: utilization_pct
+          - name: start_date
+          - name: status
+
+      - name: daily_usage_events
+        description: >
+          Daily user activity telemetry aggregated from multiple source applications.
+          Calculated fields may vary by data source.
+        columns:
+          - name: event_id
+            description: "Event identifier"
+          - name: customer_id
+            description: "Customer identifier"
+          - name: event_date
+            description: "Date of the usage event"
+          - name: source_app
+            description: "Telemetry source application"
+          - name: product
+          - name: minutes_active
+            description: "Daily app usage minutes from telemetry"
+          - name: sessions
+          - name: features_used
+
+      - name: feature_jobs
+        description: "Background job execution records"
+        columns:
+          - name: job_id
+          - name: customer_id
+          - name: job_type
+          - name: job_status
+            description: "Job execution status"
+          - name: submitted_at
+          - name: duration_seconds
+
+models:
+  - name: rpt_subscription_summary
+    description: >
+      Account-level subscription summary joining customer, subscription, and
+      usage data. Provides a daily snapshot of subscription health per customer.
+    columns:
+      - name: customer_id
+      - name: report_date
+      - name: customer_name
+      - name: region
+      - name: product
+      - name: seats
+      - name: active_users
+      - name: total_users
+      - name: utilization_pct
+
+  - name: rpt_usage_trend
+    description: >
+      Daily usage trend report with 7-day and 30-day rolling metrics per customer.
+      Joins usage events to customer and subscription data to compute engagement
+      trends over time.
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('customers')
+              field: customer_id
+      - name: report_date
+        tests:
+          - not_null
+      - name: customer_name
+      - name: region
+      - name: product
+        tests:
+          - not_null
+      - name: minutes_daily
+        tests:
+          - accepted_range:
+              min_value: 0
+      - name: sessions_daily
+        tests:
+          - accepted_range:
+              min_value: 0
+      - name: minutes_7d
+        tests:
+          - accepted_range:
+              min_value: 0
+      - name: sessions_7d
+        tests:
+          - accepted_range:
+              min_value: 0
+      - name: active_days_7d
+        tests:
+          - accepted_range:
+              min_value: 0
+              max_value: 7
+      - name: minutes_30d
+        tests:
+          - accepted_range:
+              min_value: 0
+      - name: sessions_30d
+        tests:
+          - accepted_range:
+              min_value: 0
+      - name: active_days_30d
+        tests:
+          - accepted_range:
+              min_value: 0
+              max_value: 30
+      - name: avg_daily_minutes_7d
+        tests:
+          - accepted_range:
+              min_value: 0
+      - name: avg_daily_minutes_30d
+        tests:
+          - accepted_range:
+              min_value: 0

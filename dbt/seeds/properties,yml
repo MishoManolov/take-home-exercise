@@ -1,0 +1,40 @@
+version: 2
+
+seeds:
+  - name: subscriptions
+    columns:
+      - name: customer_id
+        tests:
+          - relationships:
+              to: ref('customers')
+              field: customer_id
+      - name: utilization_pct
+        tests:
+          - accepted_range:
+              min_value: 0
+              max_value: 100
+      - name: start_date
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: '2020-01-01'
+              max_value: '2026-12-31' # Guard against the 2099 error
+
+  - name: daily_usage_events
+    columns:
+      - name: customer_id
+        tests:
+          - relationships:
+              to: ref('customers')
+              field: customer_id
+
+  - name: customers
+    columns:
+      - name: email
+        tests:
+          - dbt_expectations.expect_column_values_to_match_regex:
+              regex: '^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
+
+  - name: feature_jobs
+    tests:
+      - dbt_utils.expression_is_true:
+          expression: "not (job_status = 'COMPLETED' and duration_seconds is null)"

@@ -1,0 +1,25 @@
+# ── Internal / interviewer-only files ──
+_*.md
+_*.py
+
+# ── dbt build artifacts ──
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/package-lock.yml
+*.duckdb
+*.duckdb.wal
+
+# ── Python ──
+__pycache__/
+*.pyc
+.pytest_cache/
+python/target.db
+
+# ── Go ──
+go/bin/
+
+# ── IDE / OS ──
+.DS_Store
+.user.yml
+.vscode/

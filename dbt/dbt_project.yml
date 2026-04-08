@@ -1,0 +1,20 @@
+name: acme_analytics
+version: '1.0.0'
+config-version: 2
+
+profile: acme_analytics
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+seeds:
+  acme_analytics:
+    +schema: raw
+
+models:
+  acme_analytics:
+    +materialized: view
+    processing:
+      +schema: analytics
